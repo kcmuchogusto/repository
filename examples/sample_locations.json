@@ -1,0 +1,38 @@
+[
+  {
+    "lat": -33.9110,
+    "lon": 151.1550,
+    "address": "123 Illawarra Rd",
+    "suburb": "Marrickville",
+    "postcode": "2204",
+    "state": "NSW",
+    "sa2_code": "117011330"
+  },
+  {
+    "lat": -33.8830,
+    "lon": 151.2000,
+    "address": "45 King St",
+    "suburb": "Newtown",
+    "postcode": "2042",
+    "state": "NSW",
+    "sa2_code": "117011327"
+  },
+  {
+    "lat": -37.8100,
+    "lon": 144.9630,
+    "address": "10 Smith St",
+    "suburb": "Footscray",
+    "postcode": "3011",
+    "state": "VIC",
+    "sa2_code": "213011425"
+  },
+  {
+    "lat": -27.4570,
+    "lon": 153.0360,
+    "address": "88 Boundary St",
+    "suburb": "West End",
+    "postcode": "4101",
+    "state": "QLD",
+    "sa2_code": "305021112"
+  }
+]
