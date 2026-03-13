@@ -5,18 +5,20 @@ This file provides guidance for AI assistants (including Claude) working in this
 ## Repository Overview
 
 - **Repository**: `kcmuchogusto/repository`
-- **Status**: Newly initialized project
-- **Last updated**: 2026-02-26
+- **Status**: Newly initialized project (no application code, build system, or dependencies yet)
+- **Default branch**: `master`
+- **Last updated**: 2026-03-13
 
 ## Project Structure
 
-This repository is in its initial setup phase. As the project evolves, this section should be updated to reflect the directory layout, key modules, and architectural decisions.
+The repository is in its initial setup phase. Currently it contains only this guidance file.
 
 ```
 repository/
-├── CLAUDE.md          # AI assistant guidance (this file)
-└── ...                # Project files to be added
+└── CLAUDE.md          # AI assistant guidance (this file)
 ```
+
+As the project grows, update this section to reflect the directory layout, key modules, and architectural decisions.
 
 ## Development Workflow
 
@@ -24,10 +26,9 @@ repository/
 
 1. Clone the repository
 2. Check out or create your feature branch
-3. Install dependencies (update this section once a package manager is chosen)
-4. Make changes and test locally
-5. Commit with clear, descriptive messages
-6. Push and open a pull request
+3. Make changes and test locally
+4. Commit with clear, descriptive messages
+5. Push and open a pull request
 
 ### Branch Naming
 
@@ -75,23 +76,28 @@ repository/
 
 ## Testing
 
-_Update this section once a testing framework is configured._
+_No testing framework is configured yet._ When one is added, update this section with:
 
+- How to run the test suite
+- Test file naming conventions
+- Coverage requirements
+
+General rules:
 - Run the full test suite before pushing changes
 - Add tests for new functionality
 - Ensure existing tests still pass after modifications
 
 ## Build & Run
 
-_Update this section once build tooling is configured._
+_No build tooling is configured yet._ Update this section once a build system, language runtime, or framework is chosen.
 
 ## Dependencies
 
-_Update this section once a package manager and dependency file are added._
+_No package manager or dependency file exists yet._ Update this section once dependencies are introduced.
 
 ## Environment Setup
 
-_Update this section with environment variable requirements, `.env` file patterns, and any required external services._
+_No environment configuration is required yet._ Update this section with environment variable requirements, `.env` file patterns, and any required external services as they are added.
 
 ## Key Files Reference
 
