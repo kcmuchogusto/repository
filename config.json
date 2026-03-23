@@ -1,0 +1,43 @@
+{
+  "output_dir": "./organized_files",
+  "gmail_query": "has:attachment",
+  "max_results": 100,
+  "categories": {
+    "Invoices": {
+      "keywords": ["invoice", "inv", "billing", "bill", "payment due"],
+      "file_prefix": "INV"
+    },
+    "Receipts": {
+      "keywords": ["receipt", "order confirmation", "purchase", "transaction", "payment confirmation"],
+      "file_prefix": "RCT"
+    },
+    "Contracts": {
+      "keywords": ["contract", "agreement", "nda", "terms", "signing", "legal"],
+      "file_prefix": "CTR"
+    },
+    "Reports": {
+      "keywords": ["report", "analysis", "summary", "quarterly", "annual", "monthly"],
+      "file_prefix": "RPT"
+    },
+    "Tax_Documents": {
+      "keywords": ["tax", "w2", "w-2", "1099", "1098", "irs", "return"],
+      "file_prefix": "TAX"
+    },
+    "Insurance": {
+      "keywords": ["insurance", "policy", "claim", "coverage", "premium"],
+      "file_prefix": "INS"
+    },
+    "Resumes_CV": {
+      "keywords": ["resume", "cv", "curriculum vitae", "cover letter", "application"],
+      "file_prefix": "RSM"
+    },
+    "Photos_Media": {
+      "keywords": ["photo", "image", "picture", "screenshot", "video", "media"],
+      "file_prefix": "MDA"
+    },
+    "Uncategorized": {
+      "keywords": [],
+      "file_prefix": "UNC"
+    }
+  }
+}

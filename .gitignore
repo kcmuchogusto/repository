@@ -1,0 +1,6 @@
+credentials.json
+token.json
+organized_files/
+__pycache__/
+*.pyc
+.env
