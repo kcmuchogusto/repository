@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Llamagent - Sovereign AI Infrastructure for Local Government</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-dark: #0a0e1a;
+    --bg-card: #111827;
+    --accent: #3b82f6;
+    --accent-glow: #60a5fa;
+    --accent-green: #10b981;
+    --accent-amber: #f59e0b;
+    --accent-red: #ef4444;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --border: #1e293b;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    overflow: hidden;
+  }
+
+  .deck {
+    height: 100vh;
+    width: 100vw;
+    position: relative;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    padding: 5vw 7vw;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+
+  .slide.active {
+    display: flex;
+    opacity: 1;
+  }
+
+  /* Slide backgrounds */
+  .slide::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .slide > * { position: relative; z-index: 1; }
+
+  /* Background accents */
+  .slide-1::before {
+    background:
+      radial-gradient(ellipse 80% 60% at 70% 40%, rgba(59,130,246,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 50% at 20% 80%, rgba(16,185,129,0.08) 0%, transparent 70%),
+      var(--bg-dark);
+  }
+
+  .slide-2::before, .slide-3::before, .slide-4::before,
+  .slide-5::before, .slide-6::before, .slide-7::before, .slide-8::before {
+    background:
+      radial-gradient(ellipse 60% 50% at 80% 20%, rgba(59,130,246,0.07) 0%, transparent 70%),
+      var(--bg-dark);
+  }
+
+  /* Typography */
+  h1 {
+    font-size: clamp(2rem, 4.5vw, 4rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.4em;
+  }
+
+  h2 {
+    font-size: clamp(1.6rem, 3.2vw, 2.8rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.5em;
+  }
+
+  h3 {
+    font-size: clamp(1rem, 1.6vw, 1.4rem);
+    font-weight: 600;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 0.8em;
+  }
+
+  .subtitle {
+    font-size: clamp(1rem, 1.8vw, 1.5rem);
+    color: var(--text-secondary);
+    font-weight: 400;
+    line-height: 1.5;
+    max-width: 70%;
+  }
+
+  .highlight { color: var(--accent-glow); }
+  .highlight-green { color: var(--accent-green); }
+  .highlight-amber { color: var(--accent-amber); }
+  .highlight-red { color: var(--accent-red); }
+
+  /* Bullet lists */
+  ul.points {
+    list-style: none;
+    margin-top: 1.5em;
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+  }
+
+  ul.points li {
+    font-size: clamp(0.9rem, 1.5vw, 1.25rem);
+    line-height: 1.5;
+    color: var(--text-secondary);
+    padding-left: 1.6em;
+    position: relative;
+  }
+
+  ul.points li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.55em;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  ul.points li strong {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  /* Cards grid */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5em;
+    margin-top: 1.8em;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.8em;
+  }
+
+  .card h4 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 0.5em;
+    color: var(--text-primary);
+  }
+
+  .card p {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .card .icon {
+    font-size: 1.8rem;
+    margin-bottom: 0.5em;
+    display: block;
+  }
+
+  /* Step flow */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.2em;
+    margin-top: 1.8em;
+  }
+
+  .step {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5em;
+    position: relative;
+  }
+
+  .step .num {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--accent);
+    opacity: 0.4;
+    position: absolute;
+    top: 0.5em;
+    right: 0.6em;
+  }
+
+  .step h4 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 0.4em;
+    color: var(--accent-glow);
+  }
+
+  .step p {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  /* Timeline */
+  .timeline {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.2em;
+    margin-top: 1.8em;
+  }
+
+  .timeline-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5em;
+    border-top: 3px solid var(--accent);
+  }
+
+  .timeline-item .week {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.5em;
+  }
+
+  .timeline-item h4 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 0.4em;
+  }
+
+  .timeline-item p {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  /* Title slide specifics */
+  .slide-1 .badge {
+    display: inline-block;
+    background: rgba(59,130,246,0.15);
+    border: 1px solid rgba(59,130,246,0.3);
+    color: var(--accent-glow);
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.4em 1em;
+    border-radius: 100px;
+    margin-bottom: 1.5em;
+    letter-spacing: 0.05em;
+  }
+
+  .slide-1 h1 {
+    font-size: clamp(2.5rem, 5.5vw, 5rem);
+    max-width: 80%;
+  }
+
+  .slide-1 .tagline {
+    font-size: clamp(1.1rem, 2vw, 1.7rem);
+    color: var(--accent-glow);
+    font-weight: 500;
+    margin-bottom: 1em;
+  }
+
+  .meta-row {
+    display: flex;
+    gap: 2em;
+    margin-top: 2em;
+    flex-wrap: wrap;
+  }
+
+  .meta-item {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .meta-item strong {
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  /* Big stat */
+  .stat {
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 900;
+    color: var(--accent-red);
+    line-height: 1;
+  }
+
+  /* CTA slide */
+  .cta-block {
+    background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(16,185,129,0.1));
+    border: 1px solid rgba(59,130,246,0.25);
+    border-radius: 16px;
+    padding: 2.5em;
+    margin-top: 1.5em;
+    text-align: center;
+  }
+
+  .cta-block h2 {
+    margin-bottom: 0.3em;
+  }
+
+  .cta-items {
+    display: flex;
+    justify-content: center;
+    gap: 2.5em;
+    margin-top: 1.5em;
+    flex-wrap: wrap;
+  }
+
+  .cta-items li {
+    list-style: none;
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+  }
+
+  .cta-items li .check {
+    color: var(--accent-green);
+    font-weight: 700;
+    font-size: 1.3rem;
+  }
+
+  /* Navigation */
+  .nav {
+    position: fixed;
+    bottom: 2em;
+    right: 3em;
+    display: flex;
+    gap: 0.5em;
+    z-index: 100;
+  }
+
+  .nav button {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1.1rem;
+    display: grid;
+    place-items: center;
+    transition: background 0.2s;
+  }
+
+  .nav button:hover { background: #1e293b; }
+
+  .progress {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: var(--accent);
+    transition: width 0.4s ease;
+    z-index: 100;
+  }
+
+  .slide-num {
+    position: fixed;
+    bottom: 2.3em;
+    left: 3em;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    z-index: 100;
+  }
+
+  /* Comparison table */
+  .comparison {
+    width: 100%;
+    margin-top: 1.5em;
+    border-collapse: collapse;
+  }
+
+  .comparison th, .comparison td {
+    text-align: left;
+    padding: 1em 1.2em;
+    font-size: 0.95rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .comparison th {
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .comparison td { color: var(--text-secondary); }
+  .comparison td:first-child { color: var(--text-primary); font-weight: 500; }
+  .comparison .yes { color: var(--accent-green); font-weight: 600; }
+  .comparison .no { color: var(--accent-red); font-weight: 600; }
+  .comparison .partial { color: var(--accent-amber); font-weight: 600; }
+
+  @media (max-width: 900px) {
+    .steps, .timeline { grid-template-columns: repeat(2, 1fr); }
+    .slide { padding: 4vw 5vw; }
+  }
+
+  @media (max-width: 600px) {
+    .steps, .timeline, .card-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+  <!-- SLIDE 1: Title -->
+  <div class="slide slide-1 active" data-slide="1">
+    <span class="badge">Sovereign AI Infrastructure</span>
+    <h1>Llamagent</h1>
+    <p class="tagline">The Secure Gateway to Mandatory AI Compliance.</p>
+    <p class="subtitle">Autonomous, On-Premise LLM Routing & PII Protection &mdash; enabling Council innovation without compromising ratepayer privacy.</p>
+    <div class="meta-row">
+      <span class="meta-item"><strong>Platform:</strong> Rust-based appliance</span>
+      <span class="meta-item"><strong>Deployment:</strong> 100% on-premise</span>
+      <span class="meta-item"><strong>Target:</strong> QLD Local Government</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 2: The Compliance Crunch -->
+  <div class="slide slide-2" data-slide="2">
+    <h3>The Problem</h3>
+    <h2>The <span class="highlight-red">"Compliance Crunch"</span></h2>
+    <ul class="points">
+      <li><strong>The Deadline:</strong> Mandatory AI governance requirements for all QLD agencies take effect <span class="highlight-red">June 15, 2026</span>.</li>
+      <li><strong>The Hurdle:</strong> Every AI use case now requires a <strong>Foundational AI Risk Assessment (FAIRA)</strong>.</li>
+      <li><strong>The Threat:</strong> <span class="stat" style="font-size:inherit; display:inline;">43%</span> of organizations are adding security vendors because legacy tools can't stop GenAI data policy violations &mdash; which <strong>doubled</strong> this year.</li>
+      <li><strong>The Sovereignty Gap:</strong> Cloud-only proxies (Netskope, AWS Bedrock) still process your data in <em>their</em> managed environments.</li>
+    </ul>
+  </div>
+
+  <!-- SLIDE 3: The Solution -->
+  <div class="slide slide-3" data-slide="3">
+    <h3>The Solution</h3>
+    <h2>The <span class="highlight">"Sovereign Bunker"</span></h2>
+    <p class="subtitle" style="max-width:100%;">A high-performance <strong>Rust-based appliance</strong> that stays 100% inside your Council's VPC.</p>
+    <div class="card-grid">
+      <div class="card">
+        <span class="icon">&#x1f512;</span>
+        <h4>True Sovereignty</h4>
+        <p>Unlike AWS Bedrock, your raw data <strong>never leaves</strong> your managed boundary.</p>
+      </div>
+      <div class="card">
+        <span class="icon">&#x1f6e1;</span>
+        <h4>Native PII Redaction</h4>
+        <p>Purpose-built for LLM flows. Replaces TFNs &amp; Medicare numbers with secure tokens in <strong>&lt;200ms</strong>.</p>
+      </div>
+      <div class="card">
+        <span class="icon">&#x1f504;</span>
+        <h4>Hybrid Intelligence</h4>
+        <p>Auto-routes sensitive data to <strong>local models</strong> (Ollama/VLLM) and non-sensitive tasks to <strong>cloud models</strong> (GPT-4o).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: Technical Workflow -->
+  <div class="slide slide-4" data-slide="4">
+    <h3>How It Works</h3>
+    <h2>The <span class="highlight">"Mask &amp; Rehydrate"</span> Engine</h2>
+    <div class="steps">
+      <div class="step">
+        <span class="num">1</span>
+        <h4>Intercept</h4>
+        <p>Replaces standard API calls with a secure, transparent proxy.</p>
+      </div>
+      <div class="step">
+        <span class="num">2</span>
+        <h4>Vault</h4>
+        <p>Sensitive data is identified and swapped for session-specific tokens.</p>
+      </div>
+      <div class="step">
+        <span class="num">3</span>
+        <h4>Encrypt</h4>
+        <p>Tokens stored in a short-lived, encrypted vault within your VPC.</p>
+      </div>
+      <div class="step">
+        <span class="num">4</span>
+        <h4>Execute</h4>
+        <p>LLM processes "cleaned" text. Data re-hydrated only inside your secure network.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: Why Councils Win -->
+  <div class="slide slide-5" data-slide="5">
+    <h3>Competitive Advantage</h3>
+    <h2>Why Councils Win with <span class="highlight">Llamagent</span></h2>
+    <table class="comparison">
+      <thead>
+        <tr>
+          <th>Capability</th>
+          <th>Llamagent</th>
+          <th>AWS Bedrock</th>
+          <th>Netskope</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Data stays in your VPC</td>
+          <td class="yes">&#10003; Yes</td>
+          <td class="no">&#10007; No</td>
+          <td class="no">&#10007; No</td>
+        </tr>
+        <tr>
+          <td>Native PII redaction for LLMs</td>
+          <td class="yes">&#10003; &lt;200ms</td>
+          <td class="no">&#10007; None</td>
+          <td class="partial">~ Partial</td>
+        </tr>
+        <tr>
+          <td>Hybrid local/cloud routing</td>
+          <td class="yes">&#10003; Automatic</td>
+          <td class="no">&#10007; Cloud only</td>
+          <td class="no">&#10007; Cloud only</td>
+        </tr>
+        <tr>
+          <td>FAIRA compliance automation</td>
+          <td class="yes">&#10003; Built-in</td>
+          <td class="no">&#10007; Manual</td>
+          <td class="no">&#10007; Manual</td>
+        </tr>
+        <tr>
+          <td>Immutable audit trail</td>
+          <td class="yes">&#10003; ClickHouse</td>
+          <td class="partial">~ CloudTrail</td>
+          <td class="partial">~ Partial</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- SLIDE 6: FAIRA Compliance -->
+  <div class="slide slide-6" data-slide="6">
+    <h3>Compliance</h3>
+    <h2>Automated <span class="highlight-green">FAIRA Compliance</span></h2>
+    <p class="subtitle" style="max-width:100%;">We automate the "Hard Parts" of the June 15 Mandate.</p>
+    <div class="card-grid">
+      <div class="card">
+        <span class="icon">&#x1f6e1;</span>
+        <h4>Privacy</h4>
+        <p>Native PII redaction satisfies <strong>"Privacy-by-Design"</strong> requirements out of the box.</p>
+      </div>
+      <div class="card">
+        <span class="icon">&#x1f6a8;</span>
+        <h4>Control</h4>
+        <p><strong>Kill Switch</strong> and <strong>Human-in-the-Loop (HITL)</strong> queue ensure agents never act without authorization.</p>
+      </div>
+      <div class="card">
+        <span class="icon">&#x1f4dc;</span>
+        <h4>Accountability</h4>
+        <p>Every decision logged to an <strong>immutable ClickHouse audit trail</strong> for IS18 assurance.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7: 12-Week Pilot -->
+  <div class="slide slide-7" data-slide="7">
+    <h3>Implementation</h3>
+    <h2>The <span class="highlight">12-Week</span> Pilot Program</h2>
+    <div class="timeline">
+      <div class="timeline-item">
+        <span class="week">Weeks 1&ndash;2</span>
+        <h4>Discovery</h4>
+        <p>Identify high-risk "Shadow AI" usage across Council departments.</p>
+      </div>
+      <div class="timeline-item">
+        <span class="week">Weeks 3&ndash;4</span>
+        <h4>Deployment</h4>
+        <p>Install the Rust Router Core into your AWS Sydney / Azure VPC.</p>
+      </div>
+      <div class="timeline-item">
+        <span class="week">Weeks 6&ndash;10</span>
+        <h4>Active Defense</h4>
+        <p>Pilot with Planning or Finance teams using local Llama-3 models.</p>
+      </div>
+      <div class="timeline-item">
+        <span class="week">Week 12</span>
+        <h4>Certification</h4>
+        <p>Generate full compliance documentation for the June 15 deadline.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8: CTA -->
+  <div class="slide slide-8" data-slide="8">
+    <h3>Next Steps</h3>
+    <h2>Ready for <span class="highlight-red">June 15</span>?</h2>
+    <p class="subtitle" style="max-width:100%;">Don't let "AI Paralysis" stop your Council.</p>
+    <div class="cta-block">
+      <h2>Start Your Sovereign AI Journey</h2>
+      <ul class="cta-items">
+        <li><span class="check">&#10003;</span> Stop accidental data leaks today</li>
+        <li><span class="check">&#10003;</span> Meet mandatory QLD governance requirements</li>
+        <li><span class="check">&#10003;</span> Empower staff with secure, localized AI</li>
+      </ul>
+    </div>
+    <div class="meta-row" style="justify-content:center; margin-top:2em;">
+      <span class="meta-item" style="font-size:1.1rem; color:var(--text-secondary);">Contact us to schedule your 12-week pilot &rarr;</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- Navigation -->
+<div class="slide-num" id="slideNum">1 / 8</div>
+<div class="progress" id="progress" style="width:12.5%"></div>
+<div class="nav">
+  <button onclick="navigate(-1)" aria-label="Previous slide">&#8592;</button>
+  <button onclick="navigate(1)" aria-label="Next slide">&#8594;</button>
+</div>
+
+<script>
+  let current = 1;
+  const total = 8;
+
+  function showSlide(n) {
+    document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+    document.querySelector(`[data-slide="${n}"]`).classList.add('active');
+    document.getElementById('slideNum').textContent = `${n} / ${total}`;
+    document.getElementById('progress').style.width = `${(n / total) * 100}%`;
+  }
+
+  function navigate(dir) {
+    current = Math.max(1, Math.min(total, current + dir));
+    showSlide(current);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); navigate(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); navigate(-1); }
+  });
+</script>
+
+</body>
+</html>
